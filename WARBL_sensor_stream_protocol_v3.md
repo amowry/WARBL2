@@ -56,9 +56,7 @@ Request information:           F0 00 03 0F 03 21 F7
 
 Repeat the active configuration approximately once per second, preserving the desired suppression flag. Every active stream needs renewal regardless of bit 2. Streaming stops when the last renewal is more than 3000 ms old or the relevant connection is lost. Normal MIDI operation resumes. The subsequent local inactivity-timer change also prevents automatic power-down while active configuration messages continue to arrive.
 
-The input transport of an enabling command selects the output transport. Only one stream is active at a time; a command on another transport can switch it, except that a USB stream ignores STREAM_CONFIG received over BLE (so a host that sends to both ports keeps the USB stream). There is no separate transport-selection byte or payload flag.
-
-While a USB stream is active, BLE is paused: any BLE connection is dropped and WARBL stops advertising, so the loop runs at 2 ms and nearby BLE devices can't interrupt it. BLE resumes (advertising again) when the stream stops for any reason. A BLE stream leaves BLE as it is.
+The input transport of an enabling command selects the output transport. Only one stream is active at a time; a command on another transport can switch it. There is no separate transport-selection byte or payload flag.
 
 ## 4. BIT PACKING
 
@@ -90,7 +88,7 @@ const reader = new BitReader(message.slice(6, -1));
 
 ## 5. USB INDIVIDUAL FRAME (01)
 
-One frame per main loop, nominally 2 ms (500 Hz). BLE is paused during a USB stream, so a BLE connection doesn't slow the loop to 3 ms. Offsets below are bit offsets into the payload.
+One frame per main loop, nominally 2 ms (500 Hz), or 3 ms when BLE is also connected. Offsets below are bit offsets into the payload.
 
   Field               Offset   Bits   Representation
   ------------------- -------- ------ ---------------------
@@ -290,18 +288,20 @@ const expectedLoopMs = reader.get(16);
 const ambientPressure14 = reader.get(16);
 ```
 
-Firmware VERSION is distinct from protocol version. Range codes are native driver enumerations, not literal physical range values. Expected loop period is a prediction (2 or 3 ms), not a measurement. Use the 14-bit ambient reference instead of legacy pressure calibration. Covered thresholds are relative to baseline. Initial coverage estimate:
+Firmware VERSION is distinct from protocol version. Range codes are native driver enumerations, not literal physical range values. Expected loop period is a prediction (2 or 3 ms), not a measurement. Use the 14-bit ambient reference instead of legacy pressure calibration. Both baselines and covered thresholds are absolute sensor readings, transmitted unchanged from the firmware calibration values. The covered threshold is a detection threshold, not necessarily the maximum fully covered reading; for holes 1--8 it includes the calibration feel adjustment (20% of the calibrated span). Initial normalized coverage estimate:
 
-``` text
-coverage = Math.max(0, Math.min(1,
-    (rawHole - baseline[i]) / coveredThreshold[i]));
+``` javascript
+const span = coveredThreshold[i] - baseline[i];
+const coverage = span > 0
+    ? Math.max(0, Math.min(1, (rawHole - baseline[i]) / span))
+    : 0;
 ```
 
-Guard against zero denominator. This does not reproduce WARBL's full adaptive hole detection. Request INFO explicitly. When streaming, requests must use the active transport; otherwise WARBL replies on the requesting transport.
+A nonpositive span indicates invalid or unavailable calibration; the example returns zero as a fallback. Coverage reaches 1 at the calibrated detection threshold. This does not reproduce WARBL's full adaptive hole detection. Request INFO explicitly. When streaming, requests must use the active transport; otherwise WARBL replies on the requesting transport.
 
 ## 10. TRANSPORT COMPARISON AND THROUGHPUT
 
-USB: individual frames, nominally 500 Hz; full pressure/holes, per-frame motion, timestamps, flags and mask. BLE: batches, nominally 333 Hz; full pressure/holes, shared motion and flags, first/last timestamps, no mask. Calibration format is identical. Nominal SysEx throughput (decimal kB/s, excluding transport overhead):
+USB: individual frames, nominally 500 Hz; full pressure/holes, per-frame motion, timestamps, flags and mask. BLE: batches, nominally 333 Hz; full pressure/holes, shared motion and flags, first/last timestamps, no mask. USB may run at 3 ms when BLE is connected. Calibration format is identical. Nominal SysEx throughput (decimal kB/s, excluding transport overhead):
 
 ``` text
   USB 500 Hz: 19.50
