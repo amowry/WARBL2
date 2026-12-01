@@ -5,10 +5,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
-### Added
-
-- "Tin whistle/flute, lower holes" fingering pattern: tin whistle/flute fingering shifted down by one hole, so the six holes from L2 to R4 play as L1 to R3 normally would and the L1 hole is ignored. Overblowing behaves the same as with the standard tin whistle/flute fingering, and custom vibrato uses R4/R3 instead of R3/R2.
-
 ## [4.8] - 2026-11-20
 
 ### Changed
@@ -28,6 +24,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Support for Bosch BMP585 pressure sensor. This sensor is now being used because the previous Honeywell sensor is being phased out. Also onboard is a BMP580 or BMP581 for sensing/compensating for ambient pressure.
 
 - Duduk fingering
+
+- "Tin whistle/flute, lower holes" fingering pattern: tin whistle/flute fingering shifted down by one hole, so the six holes from L2 to R4 play as L1 to R3 normally would and the L1 hole is ignored. Overblowing behaves the same as with the standard tin whistle/flute fingering, and custom vibrato uses R4/R3 instead of R3/R2.
 
 - Note-on hysteresis slider. This allows the user to more accurately simulate instruments that require noticeably more breath to start a note than to sustain it.
 
