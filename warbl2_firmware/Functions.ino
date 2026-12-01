@@ -7,6 +7,7 @@ void printStuff(void) {
 
     //Serial.println(sensorValue);
     //Serial.println(twelveBitPressure);
+    //Serial.println(fourteenBitPressure);
     //Serial.println(smoothed_pressure);
     //Serial.println("");
 
@@ -1460,10 +1461,10 @@ void getRegisterHold() {
 // The current jump/drop behavior is from Louis Barman
 void getState() {
 
-    byte scalePosition;  // ScalePosition is used to tell where we are on the scale, because higher notes are more difficult to overblow.
+    byte scalePosition;                                               // ScalePosition is used to tell where we are on the scale, because higher notes are more difficult to overblow.
     unsigned int tempHoleCovered = getFingeringPattern(holeCovered);  // Use the fingering-chart positions, so "lower holes" overblows the same as the standard layout.
     bitSet(tempHoleCovered, 8);                                       // Ignore thumb hole.
-    scalePosition = findleftmostunsetbit(tempHoleCovered) + 62;  // Use the highest open hole to calculate. ToDo: This could be rewritten because soe charts may ignore upper holes. Maybe use the number of uncovered holes or something like that?
+    scalePosition = findleftmostunsetbit(tempHoleCovered) + 62;       // Use the highest open hole to calculate. ToDo: This could be rewritten because soe charts may ignore upper holes. Maybe use the number of uncovered holes or something like that?
     if (scalePosition > 69) {
         scalePosition = 70;
     }
@@ -1824,7 +1825,7 @@ void handleCustomPitchBend() {
 
         // This method only cares if v1 or v2 are slideholes.
         int slideHoleIndex = iPitchBend[v1] != 0 ? v1 : iPitchBend[v2] != 0 ? v2
-                                                                         : 0;
+                                                                            : 0;
 
         if (modeSelector[preset] != kModeGHB && modeSelector[preset] != kModeNorthumbrian) {  // Only used for whistle and uilleann
             if (vibratoEnable == 1) {                                                         // If it's a vibrato fingering pattern
@@ -1882,7 +1883,7 @@ void handleCustomPitchBend() {
 
 
         else if (modeSelector[preset] == kModeGHB || modeSelector[preset] == kModeNorthumbrian) {  // This one is designed for closed fingering patterns, so raising a finger sharpens the note.
-            for (byte i = v1; i <= v2; i++) {                                                         // Use holes v1 and v2 for vibrato.
+            for (byte i = v1; i <= v2; i++) {                                                      // Use holes v1 and v2 for vibrato.
                 if (i != slideHoleIndex || (holeCovered & 0b100000000) == 0) {
                     static unsigned int testNote;                        // The hypothetical note that would be played if a finger were lowered all the way.
                     if (bitRead(holeCovered, i) != 1) {                  // If the hole is not fully covered
@@ -1903,7 +1904,7 @@ void handleCustomPitchBend() {
                 }
             }
             if ((((iPitchBend[v1] + iPitchBend[v2]) * -1) > adjvibdepth) && ((slideHoleIndex != v1 && slideHoleIndex != v2) || (holeCovered & 0b100000000) == 0)) {  // Cap at vibrato depth if more than one hole is contributing and they add to up to more than the vibrato depth.
-                iPitchBend[v1] = 0 - adjvibdepth;                                                                                                                 // Assign max vibrato depth to a hole that isn't being used for sliding.
+                iPitchBend[v1] = 0 - adjvibdepth;                                                                                                                    // Assign max vibrato depth to a hole that isn't being used for sliding.
                 iPitchBend[v2] = 0;
             }
         }
