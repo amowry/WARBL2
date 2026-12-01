@@ -1930,7 +1930,7 @@ void handlePitchBend() {
 
     if (pitchBendMode != kPitchBendNone) {  // If halfhole pitchbend is enabled but no other pitchbend is, we don't need to calculate any vibrato.
 
-        const bool naturalVibrato = true;  // Testing: always enabled, independent of EEPROM and Config Tool.
+        const bool naturalVibrato = true;  // Testing: always enabled, independent of EEPROM and Config Tool. Contributed by Petrus Hyvönen -- gives more weight to higher holes.
         const int soundingHole = naturalVibrato ? findSoundingHole() : 0;
         unsigned int naturalVibratoHoles = 0;  // Holes contributing natural vibrato, so the total can be capped below.
         int naturalVibratoSum = 0;
@@ -2011,7 +2011,7 @@ int naturalVibratoWeight(int holesBelow) {
     if (holesBelow < 0 || holesBelow > 3) {
         return 0;
     }
-    static const byte weights[] = { 100, 70, 40, 10 };  // These weights can be changed.
+    static const byte weights[] = { 100, 80, 60, 30 };  // These weights can be changed.
     return weights[holesBelow];
 }
 

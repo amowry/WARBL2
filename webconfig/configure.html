@@ -3485,7 +3485,7 @@
         </div>
       </div>
     </div>
-    <div class="modal-window" id="open-modal6" onclick="">
+     <div class="modal-window" id="open-modal6" onclick="">
       <div id="modal-center6">
         <h2 class="modal-close" onclick="modalclose(6)" title="Close">
           Close
@@ -3541,6 +3541,9 @@
             using the <b> Advanced </b> panel if desired (please see the help file within the Advanced panel for
             information about these settings). If you have an original WARBL with firmware version 2.0 or earlier, you
             will see a "Vented" switch instead of the bag/breath options.</p>
+          <p>The <b> Hysteresis </b> slider causes the "note on" pressure to be higher than the "note off" pressure.
+            That helps simulate acoustic instruments where it takes more pressure to begin playing a note than it does
+            to sustain it. Most users will want to have this set close to zero.</p>
         </div>
       </div>
     </div>
@@ -3574,8 +3577,9 @@
               be set to the same number of semitones </b> as the <b> MIDI bend range (semitones) setting </b> . The
             Legato slide/vibrato feature also uses additional holes as "slide holes": Rather than using only the highest
             uncovered hole, it uses any hole that would normally cause a new note to be triggered if it was covered.</p>
-          <p>With <b> vibrato </b> , lowering fingers over any open holes (other than the "slide" hole, if you also have
-            slide turned on) will gradually flatten the note down to the selected maximum vibrato depth. The pitch bend
+          <p>With <b> vibrato </b>, lowering fingers over any open holes (other than the "slide" hole, if you also have
+            slide turned on) will gradually flatten the note down to the selected maximum vibrato depth. Holes closer to
+            the highest uncovered hole have the most impact, similar to an acoustic instrument. The pitch bend
             contributed by each hole is cumulative, meaning that lowering fingers over multiple holes simultaneously
             will flatten the note more than lowering just one finger. This gives control over the amount of vibrato, and
             can be used to simulate sliding even when "slide" isn't turned on. If a finger is covering a hole when a
@@ -3706,6 +3710,10 @@
           <p>The <b>Toggle slide</b> mode option switches back and forth between the Slide and vibrato mode and the
             Legato slide/vibrato mode, assuming either of those was previously selected. This can be used with or
             without the momentary switch turned on if assigned to a button click. </p>
+          <p>The <b>Note hold</b> command allows you to hold the current note so it will continue playing while you play
+            additional notes. If using single
+            button clicks, this can be momentary or latching. The held note can be ended by repeating the button action
+            (or releasing the button if <b>momentary</b> is checked) or stopping blowing.</p>
           <p>The <b>secret button</b> commands are a few additional hard-coded actions that involve covering certain
             tone holes while clicking button 1. These can be useful if normal button actions are used for other
             functions. They give you an alternative way of changing slide/vibrato mode and preset. With the "secret"
@@ -3713,6 +3721,8 @@
             covering only R3 while pressing button 1 will change the preset. Note that the <b> Use "secret" button
               commands </b> switch does not have to be on to use the "secret" drone control button, if that option is
             selected in the Drone Control panel.</p>
+
+
         </div>
       </div>
     </div>
@@ -3744,8 +3754,9 @@
             sensor onto your knee. After five seconds, the LED with turn off and the sensor will be calibrated.</p>
           <p>There is a switch to <b>Use the bell sensor</b>. This is turned off by default but you can turn it on if
             you want to be able to use the bell sensor to stop all sound when you cover it along with all the other tone
-            holes. If you have selected one of the uilleann pipes fingering charts, those will automatically use the
-            bell sensor, and you don't need to turn the switch on. You also don't need to turn it on for calibrating. If
+            holes. If you have selected <b>bell register</b> for register control or are using one of the uilleann pipes
+            fingering charts, the WARBL will automatically use the bell sensor, and you don't need to turn the switch
+            on. You also don't need to turn it on for calibrating. If
             you do not need the bell sensor, keeping the switch off will increase battery life by around 10%.</p>
           <p>After auto-calibration or for more frequent adjustments, you can just fine-tune each sensor individually.
             Clicking the up arrow will make it easier to "cover" the tone hole, while clicking the down arrow will make
@@ -3777,6 +3788,11 @@
             if there is a firmware update available (see section 10 of the User Manual for updating the firmware). NOTE:
             If your firmware is not up to date, you will be able to use the Configuration Tool normally, but some
             options may be missing or disabled (shown in gray).</p>
+          <p>The first time you view the Configuration Tool, it will appear with <b>Basic controls</b>.
+            This view contains the controls most likely to be needed by beginning users. To see the other controls,
+            click <b>Switch to full controls</b>, near the top right. Your browser (or the WARBL app) will remember your
+            choice for next time. Most of the documentation below refers to features available in the full controls
+            view.</p>
           <p>WARBL has three <b> "presets" </b> available for use at any time. Each preset consists of a fingering
             pattern and a set of associated settings. You can select different fingering patterns for each preset, or
             you can select the same fingering pattern for more than one preset. For example, if you only want to use tin
@@ -3816,7 +3832,6 @@
           <p>The <b> Fingering pattern </b> dropdown menu allows you to choose a fingering chart. Information about each
             chart is available on the <b> Documentation </b> web page. Note that there are four <b> Custom </b> charts
             available at the bottom of the list (see Custom Fingering Configuration below).</p>
-          <p><b> Tin whistle/flute, lower holes </b> plays the tin whistle/flute fingering shifted down by one hole: the six holes from L2 to R4 play as L1 to R3 normally would, and the L1 hole is ignored. Overblowing behaves exactly as with the standard tin whistle/flute fingering. With <b> Custom vibrato </b>, R4 and R3 are used as the vibrato holes instead of R3 and R2. Note that the <b> Vibrato holes </b> settings still refer to the physical holes.</p>
           <p>The <b> Transpose </b> menu allows you to change keys. With WARBL2, if this is set to 0 (the default) then
             the selected fingering chart will produce the notes shown in the documentation. You can transpose up or down
             as much as 18 semitones to play in different keys. Most MIDI apps also allow transposing the received MIDI
