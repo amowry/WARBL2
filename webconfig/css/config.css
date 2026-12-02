@@ -6061,7 +6061,8 @@ html.ios-app input[type="text"] {
 
 
 
-/* Controls for "simple" mode*/
+
+/* Controls for "simple" mode */
 
 /*body.simple-mode #tab1,*/
 /*body.simple-mode #tab2,*/
@@ -6076,7 +6077,8 @@ body.simple-mode #WARBL2Settings,
 body.simple-mode #buttonBox,
 body.simple-mode #MIDIconsole,
 body.simple-mode #midiSelector {
-	display: none !important;
+	/*display: none !important;*/
+	visibility: hidden !important;
 }
 
 body.simple-mode #box10> :not(#IMUbottomControls) {
@@ -6095,7 +6097,7 @@ body.simple-mode #box5> :not(#slideVibratoRadios) {
 	display: none;
 }
 
-/*simple mode positioning*/
+/* simple mode positioning */
 
 body.simple-mode #box10,
 body.simple-mode #box1,
@@ -6174,6 +6176,8 @@ body.simple-mode #tiny {
 }
 
 
+
+
 .silenceHysteresisLabel {
 	display: block;
 	position: absolute;
@@ -6206,3 +6210,4 @@ body.simple-mode #tiny {
 	z-index: 99;
 	font-size: 14px;
 }
+
