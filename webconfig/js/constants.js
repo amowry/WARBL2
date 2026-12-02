@@ -253,8 +253,13 @@ const MIDI_CC_104_VALUE_108 = 108; // Bidirectional. Settings for current instru
 const MIDI_CC_104_VALUE_109 = 109; // Bidirectional. Settings for current instrument: indicates ED[60] is about to be sent with CC 105. 
 const MIDI_CC_104_VALUE_110 = 110; // Bidirectional. Settings for current instrument: indicates ED[61] is about to be sent with CC 105. 
 const MIDI_CC_104_VALUE_111 = 111; // Bidirectional. Settings for current instrument: indicates ED[62] is about to be sent with CC 105. 
+const MIDI_CC_104_VALUE_112 = 112; // Bidirectional. Settings for current instrument: indicates ED[63] is about to be sent with CC 105.
+const MIDI_CC_104_VALUE_113 = 113; // Bidirectional. Settings for current instrument: indicates ED[64] is about to be sent with CC 105.
+const MIDI_CC_104_VALUE_114 = 114; // Bidirectional. Settings for current instrument: indicates ED[65] is about to be sent with CC 105.
+const MIDI_CC_104_VALUE_115 = 115; // Bidirectional. Settings for current instrument: indicates ED[66] is about to be sent with CC 105.
+const MIDI_CC_104_VALUE_116 = 116; // Bidirectional. Settings for current instrument: indicates ED[67] (silence hysteresis) is about to be sent with CC 105.
 ; //
-/* 112-127 unused */
+/* 117-127 unused */
 
 const MIDI_CC_105 = 105; // Bidirectional - From Warbl. Values 0-127. Settings for current instrument: value of above variable indicated by CC 104 or variable indicated by CC 109 (see below)
 
@@ -447,7 +452,8 @@ const MIDI_CC_109_VALUE_100 = 100; // Bidirectional. Indicates that WARBL2 custo
 const MIDI_CC_109_VALUE_101 = 101; // Bidirectional. Indicates that WARBL2 custom fingering chart 2 is about to be sent on CC 105. 
 const MIDI_CC_109_VALUE_102 = 102; // Bidirectional. Indicates that WARBL2 custom fingering chart 3 is about to be sent on CC 105. 
 const MIDI_CC_109_VALUE_103 = 103; // Bidirectional. Indicates that WARBL2 custom fingering chart 4 is about to be sent on CC 105. 
-/* 104-125	unused */
+const MIDI_CC_109_VALUE_104 = 104; // Bidirectional. extended button action 28 (Note hold)
+/* 105-125	unused -- available for additional extended button actions */
 const MIDI_CC_109_VALUE_126 = 126; // From WARBL. Indicates that firmware patch number will be sent on CC 105 
 const MIDI_CC_109_VALUE_127 = 127; // From WARBL. Indicates button/gesture action will be sent on CC 105
 
@@ -513,7 +519,7 @@ const MIDI_ED_VARS_END = MIDI_CC_104_VALUE_33; // Bidirectional. Settings for cu
 const MIDI_SWITCHES_VARS_START = MIDI_CC_104_VALUE_40; // Bidirectional. Settings for current instrument: indicates that switches[0] is about to be sent with CC 105. 
 const MIDI_SWITCHES_VARS_END = MIDI_CC_104_VALUE_53; // Bidirectional. Settings for current instrument: indicates that switches[13] is about to be sent with CC 105. UNUSED?
 const MIDI_ED_VARS2_START = MIDI_CC_104_VALUE_70; // Bidirectional. Settings for current instrument: indicates ED[21] is about to be sent with CC 105. 
-const MIDI_ED_VARS2_END = MIDI_CC_104_VALUE_111; // Bidirectional. Settings for current instrument: indicates ED[] is about to be sent with CC 105. 
+const MIDI_ED_VARS2_END = MIDI_CC_104_VALUE_116; // Bidirectional. Settings for current instrument: indicates ED[] is about to be sent with CC 105. 
 const MIDI_ED_VARS_NUMBER = MIDI_ED_VARS_END - MIDI_ED_VARS_START + 1; //ED array number of vars for the first slot
 const MIDI_ED_VARS2_OFFSET = MIDI_ED_VARS2_START - MIDI_ED_VARS_NUMBER; //ED array index for 2nd slot of MIDI Msgs
 
@@ -526,6 +532,7 @@ const MIDI_DIS_VIBRATO_HOLES_END = MIDI_CC_106_VALUE_38; //Bidirectional. disabl
 const MIDI_WARBL2_SETTINGS_START = MIDI_CC_106_VALUE_55; //Bidirectional. WARBL2 settings array (for settings that are independent of mode)
 const MIDI_WARBL2_SETTINGS_END = MIDI_CC_106_VALUE_74; //Bidirectional. WARBL2 settings array (for settings that are independent of mode)
 const MIDI_BUTTON_ACTIONS_START = MIDI_CC_106_VALUE_100; //Bidirectional. button action 0 
+const MIDI_EXTENDED_BUTTON_ACTIONS_START = MIDI_CC_109_VALUE_104; //Bidirectional. extended button action 28 (Note hold)
 
 const MIDI_CUSTOM_CHARTS_START = MIDI_CC_109_VALUE_100; //Beginning of WARBL2 CustomCharts
 const MIDI_CUSTOM_CHARTS_END = MIDI_CC_109_VALUE_103; //End of WARBL2 CustomCharts
@@ -551,6 +558,7 @@ const MIDI_BLE_INTERVAL_MSB = MIDI_CC_106_VALUE_73; //from WARBL. WARBL2 BLE con
 
 
 /* Config tool only Constants */
+const MIDI_NOTE_HOLD_ACTION = 28; // Button/gesture action index for Note hold
 const MIDI_IMU_SETTINGS_START = MIDI_CC_109_VALUE_0; // Bidirectional. Settings for current instrument: indicates IMUsettings[0] is about to be sent with CC 105. 
 const MIDI_IMU_SETTINGS_END = MIDI_CC_109_VALUE_32; // Bidirectional. Settings for current instrument: indicates IMUsettings[32] is about to be sent with CC 105. 
 

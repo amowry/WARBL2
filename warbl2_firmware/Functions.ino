@@ -137,7 +137,7 @@ void getSensors(void) {
         if (bmp.performReading()) {                                                  // SPI transfer takes 58 us at 8 MHz (~same as reading older analog sensor).
             twelveBitPressure = (((bmp.pressure - BMPcalibration) * 54.60f) + 400);  // Scale to ABPLLND060MGAA3 equivalent range at twelve bits.
             // Scale BMP pressure to the Honeywell equivalent 14-bit range for sensor streaming.
-            fourteenBitPressure = constrain((int32_t)lroundf((bmp.pressure - BMPcalibration) * 54.60f * 4.0f) + 1600, 0, 16383);
+            fourteenBitPressure = constrain((int32_t)lroundf((bmp.pressure - BMPcalibration) * 54.60f * 4.0f) + 1600, 0, 16383); // This doesn't contain the whole pressure range like the 12-bit value above does.
             sensorValue = twelveBitPressure >> 2;           // Reduce the reading to stable 10 bits for state machine.
             analogPressure.update(twelveBitPressure);       // Update the smoothing filter.
             smoothed_pressure = analogPressure.getValue();  // Use an adaptively smoothed 12-bit reading to map to CC, aftertouch, poly. The filter currently constrains the values 0-4095 because of the adc bits used in setup. I don't think the library will accept negative values.

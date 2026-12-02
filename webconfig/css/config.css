@@ -1610,7 +1610,9 @@ fieldset {
 	text-decoration: none;
 	font-size: 14px;
 	cursor: pointer;
-	border: none;
+	/*border: none;*/
+	border-style: solid;
+	border-color: #00ffe7;
 	border-radius: 5px;
 	background-color: var(--primary-color);
 	color: var(--button-text-color);

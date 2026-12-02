@@ -5,8 +5,10 @@
 //debugger;
 
 
-var configVersion = "4.7.0"
-var patch = 0;
+var configVersion = "4.8.0"
+var patch = 2;
+
+var simpleMode = true;
 
 var sendDelay = 15 //milliseconds delay between sending commands to the WARBL
 
@@ -63,7 +65,7 @@ var numberOfGestures = 10; //Number of button gestures
 
 var midiNotes = [];
 
-var currentVersion = 47; // Current version of the WARBL2 firmware
+var currentVersion = 48; // Current version of the WARBL2 firmware
 var currentVersionOriginal = 21; // Current version of the original WARBL firmware
 var previousVersion = 0; //Used to keep track of which version of WARBL is connected so that the page will refresh if a different WARBL with an older firmware version is connected.
 
@@ -123,6 +125,13 @@ for (var w = 1; w <= 32; w++) {
 }
 
 
+// Switch to simple mode if desired.
+if (localStorage.getItem("displayMode") != null) {
+	simpleMode = localStorage.getItem("displayMode") === "true";
+	if (simpleMode == true) {
+		toggleSimpleMode();
+	}
+}
 
 
 // Add Config Tool version number
@@ -1174,6 +1183,13 @@ function WARBL_Receive(event, source) {
 				else if (data1 == MIDI_CC_104) {
 					jumpFactorWrite = data2;
 				} // so we know which pressure setting is going to be received.
+				else if (data1 == MIDI_CC_109 && data2 == MIDI_EXTENDED_BUTTON_ACTIONS_START && version > 3.9) {
+					// Extended button action 28: Note hold. The gesture row was selected by CC102 90-99.
+					if (buttonRowWrite >= 0 && buttonRowWrite < numberOfGestures) {
+						document.getElementById("row" + buttonRowWrite).value = MIDI_NOTE_HOLD_ACTION;
+						updateCells();
+					}
+				}
 				else if (data1 == MIDI_CC_109 && data2 != MIDI_CUSTOM_CHARTS_RCVD) {
 					jumpFactorWrite = data2 + MIDI_CC_109_OFFSET;
 				} // so we know which WARBL2 IMU setting is going to be received.
@@ -1547,8 +1563,13 @@ function WARBL_Receive(event, source) {
 						customPressureCurve[2] = data2;
 					}
 					else if (jumpFactorWrite == MIDI_ED_VARS2_START + 45) {
-						// custom velocity curve value
+						// custom poly pressure curve value
 						customPressureCurve[3] = data2;
+					}
+					else if (jumpFactorWrite == MIDI_ED_VARS2_START + 46) {
+						// ED[67]: silence hysteresis, stored as raw sensor counts.
+						document.getElementById("hysteresisSlider").value = data2;
+						updateHysteresisDisplay(data2);
 					}
 
 
@@ -1805,11 +1826,12 @@ function WARBL_Receive(event, source) {
 						document.getElementById("current").style.color = "#f7c839";
 					}
 					else {
-						if (version >= 40){
-						document.getElementById("current").innerHTML =
-							'There is a firmware update available.<br><a href="#" onclick="downloadFirmware(); return false;">Download update</a>';
+						if (version >= 40) {
+							document.getElementById("current").innerHTML =
+								'There is a firmware update available.<br><a href="#" onclick="downloadFirmware(); return false;">Download update</a>';
 						}
-						else {document.getElementById("current").innerHTML = 'There is a firmware update available.';
+						else {
+							document.getElementById("current").innerHTML = 'There is a firmware update available.';
 						}
 						document.getElementById("current").style.left = "690px";
 						document.getElementById("current").style.visibility = "visible";
@@ -1842,18 +1864,24 @@ function WARBL_Receive(event, source) {
 
 					//add new items that should only be visible with newer software versions and disable ones that are for newer version than the current one.
 
-
 					if (version < 4.9) {
 						document.getElementById("fingeringSelect0").options[26].disabled = true; // Disable tin whistle/flute, lower holes fingering (re-enabled below when 4.8 firmware sends patch 2 or later).
 						document.getElementById("fingeringSelect1").options[26].disabled = true;
 						document.getElementById("fingeringSelect2").options[26].disabled = true;
 					}
 
-
 					if (version < 4.8) {
 						document.getElementById("fingeringSelect0").options[25].disabled = true; // Disable duduk fingering.
 						document.getElementById("fingeringSelect1").options[25].disabled = true;
 						document.getElementById("fingeringSelect2").options[25].disabled = true;
+
+						document.getElementById("silenceHysteresisLabel").style.display = "none"; // Hide hysteresis slider
+						document.getElementById("hysteresisSlider").style.display = "none";
+						document.getElementById("hysteresisValue").style.display = "none";
+
+						for (i = 0; i < 8; ++i) {
+							document.getElementById("row" + i).options[18].disabled = true; // Disable register hold button option.
+						}
 					}
 
 
@@ -1937,6 +1965,10 @@ function WARBL_Receive(event, source) {
 					if (version < 3.9) {
 
 						console.log("Original WARBL detected.");
+						document.getElementById("toggleSimple").style.display = "none";
+						if (simpleMode == true) { // Don't use simple mode with the original WARBL
+							toggleSimpleMode();
+						}
 
 						numberOfGestures = 8;
 						for (let element of document.getElementsByClassName("WARBL2Elements")) { element.style.display = "none"; }
@@ -2346,7 +2378,7 @@ function WARBL_Receive(event, source) {
 
 						for (var j = 0; j < numberOfGestures; j++) { //update button configuration	
 							if (buttonRowWrite == j) {
-								for (var k = 0; k < 27; k++) {
+								for (var k = 0; k < 28; k++) {
 									if (data2 == MIDI_BUTTON_ACTIONS_START + k) {
 										document.getElementById("row" + (buttonRowWrite)).value = k;
 									}
@@ -4492,6 +4524,20 @@ function sendJumpFactor(factor, selection) {
 	sendToWARBL(MIDI_CC_105, selection);
 }
 
+// Silence hysteresis is stored by WARBL as sensor counts.
+// 900 counts = 24 inH2O; the UI displays counts * 2 * 24 / 900.
+function updateHysteresisDisplay(selection) {
+	var counts = Math.max(1, Math.min(127, parseInt(selection, 10) || 1));
+	document.getElementById("hysteresisValue").textContent = (counts * 2 * 24 / 900).toFixed(1);
+}
+
+function sendHysteresis(selection) {
+	var counts = Math.max(1, Math.min(127, parseInt(selection, 10) || 1));
+	blink(1);
+	sendToWARBL(MIDI_CC_104, MIDI_ED_VARS2_START + 46); // ED[67]
+	sendToWARBL(MIDI_CC_105, counts);
+}
+
 
 function sendRow(rowNum) {
 	blink(1);
@@ -4502,7 +4548,16 @@ function sendRow(rowNum) {
 		sendToWARBL(MIDI_CC_102, y);
 		sendMIDIrow(rowNum); //this is just to fix an issue with the LED being stuck on with the old WARBL and this Config Tool version.
 	}
-	else sendToWARBL(MIDI_CC_106, y);
+	else {
+		var action = parseFloat(document.getElementById("row" + rowNum).value);
+		if (action == MIDI_NOTE_HOLD_ACTION) {
+			// Extended button actions start at CC109/104. Action 28 = Note hold.
+			sendToWARBL(MIDI_CC_109, MIDI_EXTENDED_BUTTON_ACTIONS_START);
+		}
+		else {
+			sendToWARBL(MIDI_CC_106, y);
+		}
+	}
 	if (rowNum < 3) {
 		sendMomentary(rowNum);
 	}
@@ -5461,12 +5516,12 @@ function updateCells() {
 
 		var z = document.getElementById("row" + i).value;
 
-		if (((y == 0 || (version > 4.1 && y == 1)) && i < 3 && x == 1) || ((version > 1.4 || version == "Unknown") && i < 3 && (z == 5 || z == 6 || z == 10 || z == 11 || z == 16 || z == 17))) {
+		if (((y == 0 || (version > 4.1 && y == 1)) && i < 3 && x == 1) || ((version > 1.4 || version == "Unknown") && i < 3 && (z == 5 || z == 6 || z == 10 || z == 11 || z == 16 || z == 17 || z == 28))) {
 			document.getElementById("checkbox" + i).disabled = false;
 			document.getElementById("switch" + i).style.cursor = "pointer";
 		}
 
-		if (((((y != 0 && version <= 4.1) || (version > 4.1 && y > 1)) && i < 3) || (i < 3 && (x == 0 || x > 1))) && !((version > 1.4 || version == "Unknown") && i < 3 && (z == 5 || z == 6 || z == 10 || z == 11 || z == 16 || z == 17))) {
+		if (((((y != 0 && version <= 4.1) || (version > 4.1 && y > 1)) && i < 3) || (i < 3 && (x == 0 || x > 1))) && !((version > 1.4 || version == "Unknown") && i < 3 && (z == 5 || z == 6 || z == 10 || z == 11 || z == 16 || z == 17 || z == 28))) {
 			document.getElementById("checkbox" + i).disabled = true;
 			document.getElementById("switch" + i).style.cursor = "default";
 			document.getElementById("checkbox" + i).checked = false;
@@ -6178,8 +6233,8 @@ function unlockPageScroll() {
 
 // For downloading the firmware on iOS
 async function downloadFirmware() {
-	const url = "https://warbl.xyz/WARBL2_firmware_4.7.0.uf2";
-	const filename = "WARBL2_firmware_4.7.0.uf2";
+	const url = "https://warbl.xyz/WARBL2_firmware_4.8.2.uf2";
+	const filename = "WARBL2_firmware_4.8.2.uf2";
 
 	try {
 		const response = await fetch(url);
@@ -6201,4 +6256,25 @@ async function downloadFirmware() {
 	} catch (err) {
 		console.error("Firmware download failed:", err);
 	}
+}
+
+// Toggle simple mode for hiding/repositioning elements
+function toggleSimpleMode() {
+
+	advancedOkay(); // FIrst back out of any advanced panels.
+	advancedOkayPB();
+	okayCCmap();
+	okayIMUmap();
+	okayPitchRegistermap();
+	okayOverride();
+	okayIMUPitchbend();
+	backIMU();
+	const simple = document.body.classList.toggle("simple-mode");
+	const button = document.getElementById("toggleSimple");
+	simpleMode = simple;
+	localStorage.setItem("displayMode", simpleMode);
+	button.textContent = simple ? "Switch to full controls" : "Switch to basic controls";
+	const audio = document.getElementById("audioSettings");
+	audio.textContent = simple ? "Audio settings..." : "...";
+
 }
