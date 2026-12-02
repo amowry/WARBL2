@@ -5,7 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
-## [4.8] - 2026-11-20
+## [Released]
+
+## [4.8] - 2026-12-2
 
 ### Changed
 
@@ -33,7 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - "Note hold" feature in button behavior options: By triggering this with a button action you can hold the current note so it will continue playing while you play additional notes. If using single button clicks, this can be momentary or latching. The held note can be ended by repeating the button action (or releasing the button if momentary) or stopping blowing.
 
-## [Released]
+
 
 ## [4.7] - 2026-6-15
 
