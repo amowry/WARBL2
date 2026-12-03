@@ -14,7 +14,7 @@ https://www.sohl.com/2026/11/07/virtual-whistle-preview/
 
 This web page will connect to the WARBL2 and display all streamed data: https://warbl.xyz/WARBL_stream_monitor.html
 
-Streaming is disabled by default and must be kept alive by messages ffrom teh host. Conventional performance MIDI can optionally be suppressed (this is recommended for best performance).
+Streaming is disabled by default and must be kept alive by messages from the host. Conventional performance MIDI can optionally be suppressed (this is recommended for best performance).
 
 ## 2. MESSAGE FRAMING
 
