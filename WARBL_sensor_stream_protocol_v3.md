@@ -10,6 +10,7 @@ Registered MIDI manufacturer ID: 00 03 0F
 The protocol streams raw tonehole and breath pressure readings, Y-axis acceleration, roll, elevation, yaw, calibration data, sequence numbers and device timestamps over USB MIDI or BLE MIDI. This is to allow developers to leverage the raw sensor data in their own applications. These are examples:
 
 https://petrushy.github.io/whistlesim/
+
 https://www.sohl.com/2026/11/07/virtual-whistle-preview/
 
 This web page will connect to the WARBL2 and display all streamed data: https://warbl.xyz/WARBL_stream_monitor.html
