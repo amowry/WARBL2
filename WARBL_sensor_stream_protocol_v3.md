@@ -7,7 +7,15 @@ Registered MIDI manufacturer ID: 00 03 0F
 
 ## 1. OVERVIEW
 
-The protocol provides raw tonehole and breath pressure readings, Y-axis acceleration, roll, elevation, yaw, calibration data, sequence numbers and device timestamps over USB MIDI or BLE MIDI. Streaming is disabled by default. Conventional performance MIDI can optionally be suppressed.
+The protocol streams raw tonehole and breath pressure readings, Y-axis acceleration, roll, elevation, yaw, calibration data, sequence numbers and device timestamps over USB MIDI or BLE MIDI. This is to allow developers to leverage the raw sensor data in their own applications. These are examples:
+
+https://petrushy.github.io/whistlesim/
+
+https://www.sohl.com/2026/11/07/virtual-whistle-preview/
+
+This web page will connect to the WARBL2 and display all streamed data: https://warbl.xyz/WARBL_stream_monitor.html
+
+Streaming is disabled by default and must be kept alive by messages from the host. Conventional performance MIDI can optionally be suppressed (this is recommended for best performance).
 
 ## 2. MESSAGE FRAMING
 
@@ -34,7 +42,7 @@ The protocol provides raw tonehole and breath pressure readings, Y-axis accelera
   21  STREAM_REQUEST_INFO  Host -> WARBL
 ```
 
-Choose the decoder using the message type, not the MIDI port name or apparent transport. A BLE bridge may appear as a USB MIDI device.
+Choose the decoder using the message type, not the MIDI port name or apparent transport. A BLE bridge may appear as a USB MIDI device. The name "WARBL" also may not appear in the device name, so don't rely on that when connecting to the WARBL2. Instead, send the message to enable streaming and remember the successful output and input ports.
 
 ## 3. CONTROL AND KEEPALIVE
 
@@ -351,4 +359,4 @@ Original experimental v2 used 7D 57, 8-bit BLE holes, XYZ acceleration (reduced 
 
 WARBL_stream_monitor_v3.html is the reference diagnostic host: manual port selection, configuration, keepalive, calibration, sensor graphs, sequence gaps, timing and raw SysEx monitoring. User-reported testing: Windows USB, Windows BLE and iOS BLE all working.
 
-Documentation notes: wire layouts and command behavior checked against Sensor_stream.ino in WARBL48_stream_integration.zip. The BMP585 offset and inactivity-timer renewal reflect subsequent local firmware edits, not that archive. Pressure conversion factor and IMU physical range code interpretation should be confirmed before definitive publication.
+
