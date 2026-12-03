@@ -359,4 +359,4 @@ Original experimental v2 used 7D 57, 8-bit BLE holes, XYZ acceleration (reduced 
 
 WARBL_stream_monitor_v3.html is the reference diagnostic host: manual port selection, configuration, keepalive, calibration, sensor graphs, sequence gaps, timing and raw SysEx monitoring. User-reported testing: Windows USB, Windows BLE and iOS BLE all working.
 
-Documentation notes: wire layouts and command behavior checked against Sensor_stream.ino in WARBL48_stream_integration.zip. The BMP585 offset and inactivity-timer renewal reflect subsequent local firmware edits, not that archive. Pressure conversion factor and IMU physical range code interpretation should be confirmed before definitive publication.
+
